@@ -1,0 +1,30 @@
+# Python / Django
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+backend/venv/
+backend/.venv/
+backend/db.sqlite3
+backend/media/
+backend/.env
+
+# Node / React
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.venv/
+.ds_store
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Local env & logs
+.env
+.env.local
+*.log
