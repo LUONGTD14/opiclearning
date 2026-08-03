@@ -835,36 +835,42 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
               {
                 level: 1,
                 target: 'IL-IM',
+                possibleRating: 'NL - IL',
                 title: 'Mức 1 (Level 1)',
                 desc: 'Tôi chỉ có thể nói vài từ hoặc cụm từ đơn giản (ít hơn 10 từ) bằng tiếng Anh.'
               },
               {
                 level: 2,
                 target: 'IL-IM',
+                possibleRating: 'NL - IL',
                 title: 'Mức 2 (Level 2)',
                 desc: 'Tôi có thể nói tên những đồ vật căn bản, ngày trong tuần, thức ăn, áo quần, con số, v.v. Không phải lúc nào tôi cũng nói được nguyên câu hoặc hỏi những câu hỏi đơn giản.'
               },
               {
                 level: 3,
                 target: 'IL-IM',
+                possibleRating: 'NL - IH',
                 title: 'Mức 3 (Level 3)',
                 desc: 'Tôi có thể nói những câu đơn giản với một ít thông tin căn bản về bản thân mình, về công việc, những người và nơi chốn quen thuộc, và việc làm thông thường hàng ngày. Tôi có thể hỏi vài câu hỏi đơn giản.'
               },
               {
                 level: 4,
                 target: 'IH-AL',
+                possibleRating: 'NL - IH',
                 title: 'Mức 4 (Level 4)',
                 desc: 'Tôi có thể tham gia vào những đối thoại đơn giản về bản thân mình, việc quen làm hàng ngày, việc làm/việc học và sở thích. Tôi có thể nói dễ dàng một loạt câu đơn giản về các đề tài quen thuộc và những việc thông thường hàng ngày. Tôi cũng có thể đặt câu hỏi để có được những gì tôi cần.'
               },
               {
                 level: 5,
                 target: 'IH-AL',
+                possibleRating: 'NL - AL',
                 title: 'Mức 5 (Level 5)',
                 desc: 'Tôi có thể tham gia vào những đối thoại về những đề tài quen thuộc và các sinh hoạt liên quan đến nhà, việc làm/việc học, sở thích cá nhân và cộng đồng. Tôi có thể nói những câu nói dài có kết nối về những điều đã xảy ra, đang xảy ra và sẽ xảy ra. Tôi có thể giải thích khi được yêu cầu. Tôi có thể ứng phó với các tình huống thông thường, ngay cả khi gặp phải một rắc rối bất ngờ.'
               },
               {
                 level: 6,
                 target: 'IH-AL',
+                possibleRating: 'NL - AL',
                 title: 'Mức 6 (Level 6)',
                 desc: 'Tôi có thể tự tin tham gia vào bất cứ cuộc đối thoại và/hoặc thảo luận về việc làm/việc học, sở thích cá nhân và những sự kiện hiện tại. Tôi có thể phát biểu lưu khoát, giải thích chi tiết, trình bày các cấu trúc phức tạp và bảo vệ quan điểm một cách thuyết phục.'
               },
@@ -887,8 +893,8 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
                     <h4 style={{ fontSize: '1.05rem', fontWeight: 700, color: isSelected ? '#fff' : 'var(--text-main)' }}>
                       {option.title}
                     </h4>
-                    <span className={`badge ${option.level <= 3 ? 'badge-cyan' : 'badge-indigo'}`}>
-                      Độ khó bài thi: {option.target}
+                    <span className={`badge ${option.level <= 4 ? 'badge-cyan' : 'badge-indigo'}`}>
+                      Khả năng điểm số: {option.possibleRating}
                     </span>
                   </div>
                   <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', lineHeight: 1.55 }}>
