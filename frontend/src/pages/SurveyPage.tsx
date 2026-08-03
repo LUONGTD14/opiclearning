@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { api } from '../services/api';
 import {
   Layers, Sliders, Volume2, Mic, HelpCircle, Play, CheckCircle2,
-  ArrowLeft, ArrowRight, Loader2, Square, Check, Clock, Briefcase, GraduationCap, Home, Heart, Activity
+  ArrowLeft, ArrowRight, Loader2, Square, Check, Clock, Briefcase, GraduationCap, Home, Heart, Globe
 } from 'lucide-react';
 
 interface SurveyPageProps {
@@ -15,23 +15,36 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
   // Stepper State: 1 = Survey, 2 = Self-Assessment, 3 = Setup, 4 = Sample Question, 5 = Begin Test
   const [currentStep, setCurrentStep] = useState<number>(1);
 
-  // Background Survey Sub-sections (1 to 5 as in official OPIc slides 12-16)
+  // Background Survey Sub-sections (1 to 5 as in slides 36, 37, 38 Appendix)
   const [surveySubSection, setSurveySubSection] = useState<number>(1);
 
-  // Step 1 Form Data (Matching slides 12-16)
-  const [occupation, setOccupation] = useState<string>('Kinh doanh / Công ty');
+  // Step 1 Form Data (Slide 36, 37 Appendix)
+  const [occupation, setOccupation] = useState<string>('Kinh doanh/ Công ty');
   const [isWorking, setIsWorking] = useState<string>('Có');
-  const [workExperience, setWorkExperience] = useState<string>('Tôi đã có kinh nghiệm làm việc từ trước');
+  const [workExperience, setWorkExperience] = useState<string>('Đây không phải là việc làm đầu tiên của tôi. Tôi đã có kinh nghiệm làm việc từ trước.');
   const [isManager, setIsManager] = useState<string>('Không');
 
   const [isStudying, setIsStudying] = useState<string>('Không');
-  const [educationLevel, setEducationLevel] = useState<string>('Đại học / Cao đẳng');
+  const [educationLevel, setEducationLevel] = useState<string>('Cao học hoặc đại học để lấy bằng cấp');
 
-  const [housingType, setHousingType] = useState<string>('Tôi sống với gia đình trong một căn nhà hoặc căn hộ.');
+  const [housingType, setHousingType] = useState<string>('Tôi sống với gia đình trong một căn nhà hoặc căn hộ');
 
   // Selected topics list for backend question generator
   const [selectedTopics, setSelectedTopics] = useState<string[]>([
     'Work', 'Housing', 'Movies', 'Music', 'Parks', 'Walking', 'Domestic trips'
+  ]);
+
+  // Selected sports & travel items state
+  const [selectedSportsItems, setSelectedSportsItems] = useState<string[]>([
+    'đi bộ', 'bơi lội', 'đi đến câu lạc bộ thể thao hoặc phòng tập thể dục (gym)'
+  ]);
+
+  const [selectedTravelItems, setSelectedTravelItems] = useState<string[]>([
+    'đi nghỉ mát trong nước', 'đi nghỉ mát ở nước ngoài', 'nghỉ mát tại nhà'
+  ]);
+
+  const [selectedSocialTopics, setSelectedSocialTopics] = useState<string[]>([
+    'Văn hóa và Xã hội', 'Giao tiếp, Phương tiện liên lạc'
   ]);
 
   // Step 2 State: Self-Assessment (Levels 1-6)
@@ -55,25 +68,53 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
   // Step 5 State: Final Generation
   const [generating, setGenerating] = useState<boolean>(false);
 
-  // Mapping between Vietnamese survey items and backend topic names
+  // Mapping between Slide 15 / Slide 38 survey items and backend topic names
   const leisureOptions = [
-    { label: 'Đi xem phim', topic: 'Movies' },
-    { label: 'Đi nghe ca nhạc', topic: 'Music' },
-    { label: 'Đi chơi ở công viên', topic: 'Parks' },
-    { label: 'Đi chơi ở biển', topic: 'Beaches' },
-    { label: 'Đi chơi ở câu lạc bộ / hộp đêm / quán bar', topic: 'Bars' },
+    { label: 'Đi xem phim (Movies)', topic: 'Movies' },
+    { label: 'Đi nghe ca nhạc (Music)', topic: 'Music' },
+    { label: 'Đi chơi ở công viên (Parks)', topic: 'Parks' },
+    { label: 'Đi chơi ở biển (Beaches)', topic: 'Beaches' },
+    { label: 'Đi chơi ở câu lạc bộ / hộp đêm / quán bar (Bars)', topic: 'Bars' },
     { label: 'Đi cắm trại', topic: 'Parks' },
-    { label: 'Đi xem kịch / bảo tàng', topic: 'Gatherings' },
+    { label: 'Đi xem kịch / viện bảo tàng', topic: 'Gatherings' },
   ];
 
-  const activityOptions = [
+  // Slide 38 Part 4(2): Sports & Physical Activities
+  const sportsOptions = [
     { label: 'Đi bộ (Walking)', topic: 'Walking' },
-    { label: 'Chạy bộ (Jogging)', topic: 'Walking' },
+    { label: 'Chạy bộ chậm (Jogging)', topic: 'Walking' },
     { label: 'Bơi lội (Swimming)', topic: 'Beaches' },
-    { label: 'Tập Gym / Fitness', topic: 'Health' },
-    { label: 'Du lịch trong nước (Domestic trips)', topic: 'Domestic trips' },
-    { label: 'Du lịch nước ngoài (Overseas trips)', topic: 'Overseas trips' },
-    { label: 'Kỳ nghỉ tại nhà (Vacations at home)', topic: 'Vacations at home' },
+    { label: 'Đi xe đạp (Bicycling)', topic: 'Walking' },
+    { label: 'Đi tập gym / phòng tập thể dục', topic: 'Health' },
+    { label: 'Tập yoga', topic: 'Health' },
+    { label: 'Leo núi (Hiking / Trekking)', topic: 'Parks' },
+    { label: 'Chơi bóng đá (Football)', topic: 'Health' },
+    { label: 'Chơi bóng rổ (Basketball)', topic: 'Health' },
+    { label: 'Chơi gôn (Golf)', topic: 'Health' },
+    { label: 'Chơi quần vợt (Tennis)', topic: 'Health' },
+    { label: 'Chơi cầu lông (Badminton)', topic: 'Health' },
+    { label: 'Chơi bóng bàn (Table tennis)', topic: 'Health' },
+    { label: 'Trượt tuyết (Snowboard / Ski)', topic: 'Health' },
+    { label: 'Đi câu cá / lái tàu (Boating)', topic: 'Beaches' },
+    { label: 'Không chơi thể thao / hoạt động thể chất', topic: 'Health' },
+  ];
+
+  // Slide 38 Part 4(3): Travel & Business Trips
+  const travelOptions = [
+    { label: 'Đi nghỉ mát trong nước (Domestic trips)', topic: 'Domestic trips' },
+    { label: 'Đi nghỉ mát ở nước ngoài (Overseas trips)', topic: 'Overseas trips' },
+    { label: 'Nghỉ mát tại nhà (Vacations at home)', topic: 'Vacations at home' },
+    { label: 'Đi công tác trong nước (Business trips - domestic)', topic: 'Domestic trips' },
+    { label: 'Đi công tác ngoài nước (Business trips - overseas)', topic: 'Overseas trips' },
+  ];
+
+  // Slide 38 Part 5: Social Discussion Topics
+  const socialDiscussionTopics = [
+    'Vấn đề Môi trường (Environmental issues)',
+    'Vấn đề Nhân quyền (Human rights)',
+    'Nơi làm việc Toàn cầu (Global workplace)',
+    'Văn hóa và Xã hội (Culture & Society)',
+    'Giao tiếp, Phương tiện liên lạc (Communication & Media)'
   ];
 
   const toggleTopic = (topicName: string) => {
@@ -81,6 +122,36 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
       setSelectedTopics(selectedTopics.filter((t) => t !== topicName));
     } else {
       setSelectedTopics([...selectedTopics, topicName]);
+    }
+  };
+
+  const toggleSportsItem = (itemLabel: string, topicName: string) => {
+    if (selectedSportsItems.includes(itemLabel)) {
+      setSelectedSportsItems(selectedSportsItems.filter((i) => i !== itemLabel));
+    } else {
+      setSelectedSportsItems([...selectedSportsItems, itemLabel]);
+      if (!selectedTopics.includes(topicName)) {
+        setSelectedTopics([...selectedTopics, topicName]);
+      }
+    }
+  };
+
+  const toggleTravelItem = (itemLabel: string, topicName: string) => {
+    if (selectedTravelItems.includes(itemLabel)) {
+      setSelectedTravelItems(selectedTravelItems.filter((i) => i !== itemLabel));
+    } else {
+      setSelectedTravelItems([...selectedTravelItems, itemLabel]);
+      if (!selectedTopics.includes(topicName)) {
+        setSelectedTopics([...selectedTopics, topicName]);
+      }
+    }
+  };
+
+  const toggleSocialTopic = (topicLabel: string) => {
+    if (selectedSocialTopics.includes(topicLabel)) {
+      setSelectedSocialTopics(selectedSocialTopics.filter((t) => t !== topicLabel));
+    } else {
+      setSelectedSocialTopics([...selectedSocialTopics, topicLabel]);
     }
   };
 
@@ -215,7 +286,7 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
         <button className="btn btn-secondary" onClick={onBackHome}>
           <ArrowLeft size={16} /> Trang Chủ
         </button>
-        <span className="badge badge-cyan">ACTFL OPIc Official Orientation Wizard (SRV25/26)</span>
+        <span className="badge badge-cyan">ACTFL OPIc Official Orientation Wizard (SRV25/26 Appendix Slides 36-38)</span>
       </div>
 
       {/* Official OPIc Stepper Bar */}
@@ -272,7 +343,7 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
         </div>
       </div>
 
-      {/* STEP 1: BACKGROUND SURVEY (SLIDES 12-16) */}
+      {/* STEP 1: BACKGROUND SURVEY (SLIDES 36, 37, 38 APPENDIX) */}
       {currentStep === 1 && (
         <div className="glass-card" style={{ padding: '32px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
@@ -287,13 +358,13 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
           </p>
 
           {/* Sub-section Navigation Tabs */}
-          <div style={{ display: 'flex', gap: '8px', marginBottom: '28px', borderBottom: '1px solid var(--border-color)', paddingBottom: '12px' }}>
+          <div style={{ display: 'flex', gap: '8px', marginBottom: '28px', borderBottom: '1px solid var(--border-color)', paddingBottom: '12px', flexWrap: 'wrap' }}>
             {[
-              { id: 1, name: 'Phần 1: Công việc', icon: Briefcase },
-              { id: 2, name: 'Phần 2: Học vấn', icon: GraduationCap },
-              { id: 3, name: 'Phần 3: Nơi ở', icon: Home },
-              { id: 4, name: 'Phần 4: Giải trí', icon: Heart },
-              { id: 5, name: 'Phần 5: Thể thao & Du lịch', icon: Activity },
+              { id: 1, name: 'Phần 1: Công việc (1/5)', icon: Briefcase },
+              { id: 2, name: 'Phần 2: Học vấn (2/5)', icon: GraduationCap },
+              { id: 3, name: 'Phần 3: Nơi ở (3/5)', icon: Home },
+              { id: 4, name: 'Phần 4: Giải trí, Thể thao & Du lịch (4/5)', icon: Heart },
+              { id: 5, name: 'Phần 5: Đề tài thảo luận xã hội (5/5)', icon: Globe },
             ].map((sub) => {
               const IconComponent = sub.icon;
               const isCurrent = surveySubSection === sub.id;
@@ -310,17 +381,17 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
             })}
           </div>
 
-          {/* Sub-Section 1: Work (Slide 12) */}
+          {/* Sub-Section 1: Work (Slides 36-37) */}
           {surveySubSection === 1 && (
             <div>
               <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '16px', color: '#818cf8' }}>
-                Phần 1 trên 5: Công việc & Kinh nghiệm làm việc (Slide 12)
+                Phần 1 trên 5: Công việc & Kinh nghiệm làm việc (Slide 36/37)
               </h3>
               
               <div style={{ marginBottom: '20px' }}>
                 <label style={{ fontWeight: 600, display: 'block', marginBottom: '8px' }}>1. Ngành nào mô tả tốt nhất công việc của bạn?</label>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-                  {['Kinh doanh / Công ty', 'Kinh doanh tại nhà', 'Giáo viên', 'Không có kinh nghiệm làm việc'].map((opt) => (
+                  {['Kinh doanh/ Công ty', 'Kinh doanh tại nhà', 'Giáo viên', 'Không có kinh nghiệm làm việc'].map((opt) => (
                     <div
                       key={opt}
                       onClick={() => setOccupation(opt)}
@@ -339,7 +410,7 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
               </div>
 
               <div style={{ marginBottom: '20px' }}>
-                <label style={{ fontWeight: 600, display: 'block', marginBottom: '8px' }}>2. Hiện tại bạn có làm việc không?</label>
+                <label style={{ fontWeight: 600, display: 'block', marginBottom: '8px' }}>1.1 Hiện tại bạn có làm việc không?</label>
                 <div style={{ display: 'flex', gap: '16px' }}>
                   {['Có', 'Không'].map((opt) => (
                     <div
@@ -360,12 +431,12 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
               </div>
 
               <div style={{ marginBottom: '20px' }}>
-                <label style={{ fontWeight: 600, display: 'block', marginBottom: '8px' }}>3. Câu nào mô tả tốt nhất kinh nghiệm làm việc của bạn?</label>
+                <label style={{ fontWeight: 600, display: 'block', marginBottom: '8px' }}>1.1.1 Câu nào mô tả tốt nhất kinh nghiệm làm việc của bạn?</label>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                   {[
-                    'Tôi mới đi làm dưới 2 tháng',
-                    'Tôi đã đi làm trên 2 tháng',
-                    'Tôi đã có kinh nghiệm làm việc từ trước'
+                    'Đây là việc làm đầu tiên của tôi. Tôi mới đi làm dưới 2 tháng.',
+                    'Đây là việc làm đầu tiên của tôi. Tôi đã đi làm trên 2 tháng.',
+                    'Đây không phải là việc làm đầu tiên của tôi. Tôi đã có kinh nghiệm làm việc từ trước.'
                   ].map((opt) => (
                     <div
                       key={opt}
@@ -385,7 +456,7 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
               </div>
 
               <div style={{ marginBottom: '20px' }}>
-                <label style={{ fontWeight: 600, display: 'block', marginBottom: '8px' }}>4. Bạn có kinh nghiệm quản lý/giám sát người khác không?</label>
+                <label style={{ fontWeight: 600, display: 'block', marginBottom: '8px' }}>1.1.1.1 Bạn có phải là một viên quản lý/ giám đốc giám sát việc làm của người khác không?</label>
                 <div style={{ display: 'flex', gap: '16px' }}>
                   {['Có', 'Không'].map((opt) => (
                     <div
@@ -407,17 +478,17 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
             </div>
           )}
 
-          {/* Sub-Section 2: Education (Slide 13) */}
+          {/* Sub-Section 2: Education (Slide 36-37) */}
           {surveySubSection === 2 && (
             <div>
               <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '16px', color: '#818cf8' }}>
-                Phần 2 trên 5: Trình độ học vấn (Slide 13)
+                Phần 2 trên 5: Trình độ học vấn (Slide 36/37)
               </h3>
 
               <div style={{ marginBottom: '20px' }}>
-                <label style={{ fontWeight: 600, display: 'block', marginBottom: '8px' }}>1. Hiện tại bạn có đi học không?</label>
+                <label style={{ fontWeight: 600, display: 'block', marginBottom: '8px' }}>2. Hiện tại bạn có đi học không?</label>
                 <div style={{ display: 'flex', gap: '16px' }}>
-                  {['Có, Toàn thời gian / Bán thời gian', 'Không'].map((opt) => (
+                  {['Có, toàn thời gian hoặc bán thời gian (Part-time)', 'Không'].map((opt) => (
                     <div
                       key={opt}
                       onClick={() => setIsStudying(opt)}
@@ -436,11 +507,11 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
               </div>
 
               <div style={{ marginBottom: '20px' }}>
-                <label style={{ fontWeight: 600, display: 'block', marginBottom: '8px' }}>2. Loại nào mô tả đúng nhất trình độ học vấn của bạn?</label>
+                <label style={{ fontWeight: 600, display: 'block', marginBottom: '8px' }}>2.1 Loại nào mô tả đúng nhất trình độ học vấn của bạn?</label>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                   {[
-                    'Cao học hoặc Đại học để lấy bằng cấp',
-                    'Tu nghiệp nâng cao kỹ năng chuyên môn',
+                    'Cao học hoặc đại học để lấy bằng cấp',
+                    'Tu nghiệp để nâng cao các kỹ năng chuyên môn',
                     'Lớp ngoại ngữ',
                     'Đã hơn 5 năm từ ngày tôi lấy lớp học'
                   ].map((opt) => (
@@ -463,22 +534,22 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
             </div>
           )}
 
-          {/* Sub-Section 3: Housing (Slide 14) */}
+          {/* Sub-Section 3: Housing (Slide 36-37) */}
           {surveySubSection === 3 && (
             <div>
               <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '16px', color: '#818cf8' }}>
-                Phần 3 trên 5: Nơi ở hiện tại (Slide 14)
+                Phần 3 trên 5: Nơi ở hiện tại (Slide 36/37)
               </h3>
 
               <div style={{ marginBottom: '20px' }}>
-                <label style={{ fontWeight: 600, display: 'block', marginBottom: '12px' }}>Bạn đang sống ở đâu?</label>
+                <label style={{ fontWeight: 600, display: 'block', marginBottom: '12px' }}>3. Bạn đang sống ở đâu?</label>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                   {[
-                    'Tôi sống một mình trong một căn nhà hoặc căn hộ.',
-                    'Tôi sống với những người không thuộc gia đình trong một căn nhà hoặc căn hộ.',
-                    'Tôi sống với gia đình trong một căn nhà hoặc căn hộ.',
-                    'Tôi sống trong nội trú ở trường.',
-                    'Tôi sống trong trại lính.'
+                    'Tôi sống một mình trong một căn nhà hoặc căn hộ',
+                    'Tôi sống với những người không thuộc gia đình trong một căn nhà hoặc căn hộ',
+                    'Tôi sống với gia đình trong một căn nhà hoặc căn hộ',
+                    'Tôi sống trong nội trú ở trường',
+                    'Tôi sống trong trại lính'
                   ].map((opt) => (
                     <div
                       key={opt}
@@ -499,63 +570,130 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
             </div>
           )}
 
-          {/* Sub-Section 4: Leisure & Hobbies (Slide 15) */}
+          {/* Sub-Section 4: Leisure, Sports & Travel (Slide 38) */}
           {surveySubSection === 4 && (
             <div>
               <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '16px', color: '#818cf8' }}>
-                Phần 4 trên 5: Sinh hoạt giải trí & Tiêu khiển ưa thích (Slide 15)
+                Phần 4 trên 5: Sinh hoạt giải trí, Thể thao & Du lịch (Slide 38)
               </h3>
-              <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '16px' }}>
-                Hãy chọn các hoạt động bạn thường xuyên thực hiện khi rảnh rỗi:
-              </p>
+              
+              {/* 4(1) Leisure Hobbies */}
+              <div style={{ marginBottom: '24px' }}>
+                <h4 style={{ fontSize: '0.95rem', fontWeight: 700, marginBottom: '12px', color: '#06b6d4' }}>
+                  4(1) Sinh hoạt & Tiêu khiển ưa thích:
+                </h4>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '10px' }}>
+                  {leisureOptions.map((opt) => {
+                    const isSelected = selectedTopics.includes(opt.topic);
+                    return (
+                      <div
+                        key={opt.label}
+                        onClick={() => toggleTopic(opt.topic)}
+                        style={{
+                          padding: '12px 14px',
+                          borderRadius: '8px',
+                          border: `1.5px solid ${isSelected ? '#6366f1' : 'var(--border-color)'}`,
+                          background: isSelected ? 'rgba(99, 102, 241, 0.2)' : 'rgba(255, 255, 255, 0.02)',
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          fontSize: '0.85rem'
+                        }}
+                      >
+                        <span>{opt.label}</span>
+                        {isSelected && <CheckCircle2 size={16} color="#818cf8" />}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '12px' }}>
-                {leisureOptions.map((opt) => {
-                  const isSelected = selectedTopics.includes(opt.topic);
-                  return (
-                    <div
-                      key={opt.label}
-                      onClick={() => toggleTopic(opt.topic)}
-                      style={{
-                        padding: '14px',
-                        borderRadius: '10px',
-                        border: `1.5px solid ${isSelected ? '#6366f1' : 'var(--border-color)'}`,
-                        background: isSelected ? 'rgba(99, 102, 241, 0.2)' : 'rgba(255, 255, 255, 0.02)',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        fontSize: '0.9rem'
-                      }}
-                    >
-                      <span>{opt.label}</span>
-                      {isSelected && <CheckCircle2 size={18} color="#818cf8" />}
-                    </div>
-                  );
-                })}
+              {/* 4(2) Sports & Physical Activities from Slide 38 */}
+              <div style={{ marginBottom: '24px' }}>
+                <h4 style={{ fontSize: '0.95rem', fontWeight: 700, marginBottom: '12px', color: '#06b6d4' }}>
+                  4(2) Các môn thể thao hoặc hoạt động thể chất (Slide 38):
+                </h4>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '10px' }}>
+                  {sportsOptions.map((opt) => {
+                    const isSelected = selectedSportsItems.includes(opt.label);
+                    return (
+                      <div
+                        key={opt.label}
+                        onClick={() => toggleSportsItem(opt.label, opt.topic)}
+                        style={{
+                          padding: '12px 14px',
+                          borderRadius: '8px',
+                          border: `1.5px solid ${isSelected ? '#06b6d4' : 'var(--border-color)'}`,
+                          background: isSelected ? 'rgba(6, 182, 212, 0.2)' : 'rgba(255, 255, 255, 0.02)',
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          fontSize: '0.85rem'
+                        }}
+                      >
+                        <span>{opt.label}</span>
+                        {isSelected && <CheckCircle2 size={16} color="#22d3ee" />}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 4(3) Travel & Trips from Slide 38 */}
+              <div>
+                <h4 style={{ fontSize: '0.95rem', fontWeight: 700, marginBottom: '12px', color: '#06b6d4' }}>
+                  4(3) Các loại hình du lịch, nghỉ mát & đi công tác (Slide 38):
+                </h4>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '10px' }}>
+                  {travelOptions.map((opt) => {
+                    const isSelected = selectedTravelItems.includes(opt.label);
+                    return (
+                      <div
+                        key={opt.label}
+                        onClick={() => toggleTravelItem(opt.label, opt.topic)}
+                        style={{
+                          padding: '12px 14px',
+                          borderRadius: '8px',
+                          border: `1.5px solid ${isSelected ? '#10b981' : 'var(--border-color)'}`,
+                          background: isSelected ? 'rgba(16, 185, 129, 0.2)' : 'rgba(255, 255, 255, 0.02)',
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          fontSize: '0.85rem'
+                        }}
+                      >
+                        <span>{opt.label}</span>
+                        {isSelected && <CheckCircle2 size={16} color="#34d399" />}
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           )}
 
-          {/* Sub-Section 5: Sports & Travel (Slide 16) */}
+          {/* Sub-Section 5: Social Discussion Topics (Slide 38) */}
           {surveySubSection === 5 && (
             <div>
               <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '16px', color: '#818cf8' }}>
-                Phần 5 trên 5: Thể thao, Vận động, Du lịch & Kỳ nghỉ (Slide 16)
+                Phần 5 trên 5: Các đề tài thảo luận xã hội hứng thú (Slide 38)
               </h3>
               <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '16px' }}>
-                Hãy chọn các môn thể thao và loại hình du lịch ưa thích của bạn:
+                5. Bạn cảm thấy đề tài nào hứng thú để thảo luận? (Phục vụ cho các câu hỏi mở rộng IH-AL):
               </p>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '12px' }}>
-                {activityOptions.map((opt) => {
-                  const isSelected = selectedTopics.includes(opt.topic);
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                {socialDiscussionTopics.map((topicItem) => {
+                  const isSelected = selectedSocialTopics.includes(topicItem);
                   return (
                     <div
-                      key={opt.label}
-                      onClick={() => toggleTopic(opt.topic)}
+                      key={topicItem}
+                      onClick={() => toggleSocialTopic(topicItem)}
                       style={{
-                        padding: '14px',
+                        padding: '16px 20px',
                         borderRadius: '10px',
                         border: `1.5px solid ${isSelected ? '#6366f1' : 'var(--border-color)'}`,
                         background: isSelected ? 'rgba(99, 102, 241, 0.2)' : 'rgba(255, 255, 255, 0.02)',
@@ -563,11 +701,11 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
-                        fontSize: '0.9rem'
+                        fontWeight: isSelected ? 700 : 500
                       }}
                     >
-                      <span>{opt.label}</span>
-                      {isSelected && <CheckCircle2 size={18} color="#818cf8" />}
+                      <span>{topicItem}</span>
+                      {isSelected && <CheckCircle2 size={20} color="#818cf8" />}
                     </div>
                   );
                 })}
