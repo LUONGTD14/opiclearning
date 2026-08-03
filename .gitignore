@@ -28,3 +28,6 @@ frontend/.venv/
 .env
 .env.local
 *.log
+
+
+*.pptx

@@ -10,7 +10,7 @@ import type { ExamSession } from './types';
 
 export function App() {
   const [activeTab, setActiveTab] = useState<'home' | 'survey' | 'exam' | 'history' | 'result'>('home');
-  const [selectedLevel] = useState<string>('IL-IM');
+  const [selectedLevel] = useState<string>('IM-IH');
   const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
   const [completedSession, setCompletedSession] = useState<ExamSession | null>(null);
 
@@ -31,7 +31,7 @@ export function App() {
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      
+
       {/* Top Navbar */}
       <Navbar
         activeTab={activeTab === 'result' ? 'history' : (activeTab as any)}

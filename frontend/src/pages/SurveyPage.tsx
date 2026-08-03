@@ -190,11 +190,13 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
     }
   };
 
-  // Sync targetLevel with Self-Assessment selection (1-2 -> IL-IM; 3-6 -> IH-AL)
+  // Sync targetLevel with Self-Assessment selection (1-2 -> IL-IM; 3-4 -> IM-IH; 5-6 -> IH-AL)
   const handleSelectSelfLevel = (lvl: number) => {
     setSelfAssessmentLevel(lvl);
     if (lvl <= 2) {
       setTargetLevel('IL-IM');
+    } else if (lvl <= 4) {
+      setTargetLevel('IM-IH');
     } else {
       setTargetLevel('IH-AL');
     }

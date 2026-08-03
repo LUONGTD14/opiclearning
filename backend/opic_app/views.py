@@ -124,9 +124,9 @@ class GenerateExamView(APIView):
             rp_qs = list(Question.objects.filter(topic=rp_topic, question_type='Role-plays')[:3])
             selected_questions.extend(rp_qs)
 
-        # 6. Questions 14-15 (if IH-AL): Combo-2 Advanced questions
-        if level_code == 'IH-AL':
-            combo2_qs_list = list(Question.objects.filter(topic__target_level=target_level, question_type='Combo-2'))
+        # 6. Questions 14-15 (if IH-AL or IM-IH): Combo-2 Advanced questions
+        if level_code in ['IH-AL', 'IM-IH']:
+            combo2_qs_list = list(Question.objects.filter(question_type='Combo-2'))
             if len(combo2_qs_list) >= 2:
                 selected_questions.extend(random.sample(combo2_qs_list, 2))
 
@@ -209,8 +209,13 @@ class SubmitAnswerView(APIView):
             session.completed_at = timezone.now()
             # Estimate OPIc score based on average WPM & duration
             avg_wpm = sum(a.wpm for a in session.answers.all()) / answers_count
-            if session.target_level == 'IH-AL':
-                session.estimated_score = 'AL' if avg_wpm > 120 else 'IH'
+            if session.target_level in ['IH-AL', 'IM-IH']:
+                if avg_wpm > 120:
+                    session.estimated_score = 'AL'
+                elif avg_wpm > 100:
+                    session.estimated_score = 'IH'
+                else:
+                    session.estimated_score = 'IM3'
             else:
                 if avg_wpm > 110:
                     session.estimated_score = 'IM3'
