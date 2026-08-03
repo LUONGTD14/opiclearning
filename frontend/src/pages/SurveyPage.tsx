@@ -822,22 +822,52 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
       {currentStep === 2 && (
         <div className="glass-card" style={{ padding: '32px' }}>
           <h2 style={{ fontSize: '1.4rem', fontWeight: 800, marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Sliders color="#06b6d4" size={24} /> Step 2: Self-Assessment (Tự Đánh Giá Trình Độ & Chọn Độ Khó)
+            <Sliders color="#06b6d4" size={24} /> Step 2: Self-Assessment (Tự Đánh Giá Trình Độ)
           </h2>
 
           <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem', marginBottom: '24px', lineHeight: 1.6 }}>
-            Chọn 1 trong 6 mốc trình độ OPIc ACTFL bên dưới để thiết lập mức độ phức tạp cho bài thi của bạn:
+            Chọn câu nào mô tả đúng nhất khả năng nói tiếng Anh của bạn. Bài kiểm tra này sẽ dựa vào các câu trả lời của bạn để xây dựng đề thi phù hợp:
           </p>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '16px', marginBottom: '32px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '16px', marginBottom: '32px' }}>
             
             {[
-              { level: 1, target: 'IL-IM', title: 'Level 1: Novice Low / Mid', desc: 'Có thể nói từ đơn lẻ hoặc cụm từ học thuộc lòng đơn giản.' },
-              { level: 2, target: 'IL-IM', title: 'Level 2: Novice High / IL', desc: 'Có thể tạo các câu ngắn đơn giản về chủ đề hàng ngày quen thuộc.' },
-              { level: 3, target: 'IL-IM', title: 'Level 3: Intermediate Mid (IM1-IM3)', desc: 'Có thể nói câu hoàn chỉnh, tham gia hội thoại cơ bản & xử lý tình huống quen thuộc.' },
-              { level: 4, target: 'IH-AL', title: 'Level 4: Intermediate High (IH)', desc: 'Có thể nói thành đoạn văn lưu khoát, thảo luận quá khứ/hiện tại/tương lai & đóng vai xử lý sự cố.' },
-              { level: 5, target: 'IH-AL', title: 'Level 5: Advanced Low (AL)', desc: 'Có thể miêu tả & giải thích chi tiết bằng các đoạn văn cấu trúc mạch lạc, từ vựng phong phú.' },
-              { level: 6, target: 'IH-AL', title: 'Level 6: Advanced Mid / High', desc: 'Lưu khoát như người bản xứ, phân tích chuyên sâu các chủ đề xã hội & giả thuyết phức tạp.' },
+              {
+                level: 1,
+                target: 'IL-IM',
+                title: 'Mức 1 (Level 1)',
+                desc: 'Tôi chỉ có thể nói vài từ hoặc cụm từ đơn giản (ít hơn 10 từ) bằng tiếng Anh.'
+              },
+              {
+                level: 2,
+                target: 'IL-IM',
+                title: 'Mức 2 (Level 2)',
+                desc: 'Tôi có thể nói tên những đồ vật căn bản, ngày trong tuần, thức ăn, áo quần, con số, v.v. Không phải lúc nào tôi cũng nói được nguyên câu hoặc hỏi những câu hỏi đơn giản.'
+              },
+              {
+                level: 3,
+                target: 'IL-IM',
+                title: 'Mức 3 (Level 3)',
+                desc: 'Tôi có thể nói những câu đơn giản với một ít thông tin căn bản về bản thân mình, về công việc, những người và nơi chốn quen thuộc, và việc làm thông thường hàng ngày. Tôi có thể hỏi vài câu hỏi đơn giản.'
+              },
+              {
+                level: 4,
+                target: 'IH-AL',
+                title: 'Mức 4 (Level 4)',
+                desc: 'Tôi có thể tham gia vào những đối thoại đơn giản về bản thân mình, việc quen làm hàng ngày, việc làm/việc học và sở thích. Tôi có thể nói dễ dàng một loạt câu đơn giản về các đề tài quen thuộc và những việc thông thường hàng ngày. Tôi cũng có thể đặt câu hỏi để có được những gì tôi cần.'
+              },
+              {
+                level: 5,
+                target: 'IH-AL',
+                title: 'Mức 5 (Level 5)',
+                desc: 'Tôi có thể tham gia vào những đối thoại về những đề tài quen thuộc và các sinh hoạt liên quan đến nhà, việc làm/việc học, sở thích cá nhân và cộng đồng. Tôi có thể nói những câu nói dài có kết nối về những điều đã xảy ra, đang xảy ra và sẽ xảy ra. Tôi có thể giải thích khi được yêu cầu. Tôi có thể ứng phó với các tình huống thông thường, ngay cả khi gặp phải một rắc rối bất ngờ.'
+              },
+              {
+                level: 6,
+                target: 'IH-AL',
+                title: 'Mức 6 (Level 6)',
+                desc: 'Tôi có thể tự tin tham gia vào bất cứ cuộc đối thoại và/hoặc thảo luận về việc làm/việc học, sở thích cá nhân và những sự kiện hiện tại. Tôi có thể phát biểu lưu khoát, giải thích chi tiết, trình bày các cấu trúc phức tạp và bảo vệ quan điểm một cách thuyết phục.'
+              },
             ].map((option) => {
               const isSelected = selfAssessmentLevel === option.level;
               return (
@@ -853,15 +883,15 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
                     transition: 'all 0.2s ease'
                   }}
                 >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                     <h4 style={{ fontSize: '1.05rem', fontWeight: 700, color: isSelected ? '#fff' : 'var(--text-main)' }}>
                       {option.title}
                     </h4>
                     <span className={`badge ${option.level <= 3 ? 'badge-cyan' : 'badge-indigo'}`}>
-                      Target: {option.target}
+                      Độ khó bài thi: {option.target}
                     </span>
                   </div>
-                  <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
+                  <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', lineHeight: 1.55 }}>
                     {option.desc}
                   </p>
                 </div>
