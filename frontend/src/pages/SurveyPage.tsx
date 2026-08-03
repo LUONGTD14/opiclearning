@@ -133,11 +133,11 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
 
   // Part 4(3): Travel & Business Trips
   const travelOptions = [
-    { label: 'Đi nghỉ mát trong nước (Domestic trips)', topic: 'Domestic trips' },
-    { label: 'Đi nghỉ mát ở nước ngoài (Overseas trips)', topic: 'Overseas trips' },
-    { label: 'Nghỉ mát tại nhà (Vacations at home)', topic: 'Vacations at home' },
-    { label: 'Đi công tác trong nước (Business trips - domestic)', topic: 'Domestic trips' },
-    { label: 'Đi công tác ngoài nước (Business trips - overseas)', topic: 'Overseas trips' },
+    { label: 'đi nghỉ mát trong nước', topic: 'Domestic trips' },
+    { label: 'đi nghỉ mát ở nước ngoài', topic: 'Overseas trips' },
+    { label: 'nghỉ mát tại nhà', topic: 'Vacations at home' },
+    { label: 'đi công tác trong nước', topic: 'Domestic trips' },
+    { label: 'đi công tác ngoài nước', topic: 'Overseas trips' },
   ];
 
   // Part 5: Social Discussion Topics
