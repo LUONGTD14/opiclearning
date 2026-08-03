@@ -68,15 +68,23 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
   // Step 5 State: Final Generation
   const [generating, setGenerating] = useState<boolean>(false);
 
-  // Mapping between Slide 15 / Slide 38 survey items and backend topic names
+  // Slide 15 / Slide 38 Part 4(1): Leisure & Hobbies (Full 15 items)
   const leisureOptions = [
-    { label: 'Đi xem phim (Movies)', topic: 'Movies' },
-    { label: 'Đi nghe ca nhạc (Music)', topic: 'Music' },
-    { label: 'Đi chơi ở công viên (Parks)', topic: 'Parks' },
-    { label: 'Đi chơi ở biển (Beaches)', topic: 'Beaches' },
-    { label: 'Đi chơi ở câu lạc bộ / hộp đêm / quán bar (Bars)', topic: 'Bars' },
-    { label: 'Đi cắm trại', topic: 'Parks' },
-    { label: 'Đi xem kịch / viện bảo tàng', topic: 'Gatherings' },
+    { label: 'đi xem phim', topic: 'Movies' },
+    { label: 'đi chơi ở câu lạc bộ/hộp đêm (nightclubs)', topic: 'Bars' },
+    { label: 'đi xem kịch', topic: 'Gatherings' },
+    { label: 'đi nghe ca nhạc', topic: 'Music' },
+    { label: 'đi viện bảo tàng', topic: 'Gatherings' },
+    { label: 'đi chơi ở công viên', topic: 'Parks' },
+    { label: 'đi cắm trại', topic: 'Parks' },
+    { label: 'đi chơi ở biển', topic: 'Beaches' },
+    { label: 'xem các môn thể thao chuyên nghiệp', topic: 'Health' },
+    { label: 'xem con em của bạn chơi thể thao', topic: 'Health' },
+    { label: 'huấn luyện các môn thể thao', topic: 'Health' },
+    { label: 'chơi trò chơi một mình (bài, trò chơi video, vv)', topic: 'Gatherings' },
+    { label: 'chơi trò chơi với người lớn (bài, bi-da, hộp trò chơi board games, vv)', topic: 'Gatherings' },
+    { label: 'chơi trò chơi với trẻ em (bài, hộp trò chơi board games, vv)', topic: 'Gatherings' },
+    { label: 'giúp con em làm bài', topic: 'Gatherings' },
   ];
 
   // Slide 38 Part 4(2): Sports & Physical Activities (Full 32 items)
