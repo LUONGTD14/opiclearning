@@ -10,14 +10,9 @@ import type { ExamSession } from './types';
 
 export function App() {
   const [activeTab, setActiveTab] = useState<'home' | 'survey' | 'exam' | 'history' | 'result'>('home');
-  const [selectedLevel, setSelectedLevel] = useState<string>('IL-IM');
+  const [selectedLevel] = useState<string>('IL-IM');
   const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
   const [completedSession, setCompletedSession] = useState<ExamSession | null>(null);
-
-  const handleStartExamFromHome = (level: string) => {
-    setSelectedLevel(level);
-    setActiveTab('survey');
-  };
 
   const handleExamCreated = (sessionId: string) => {
     setCurrentSessionId(sessionId);
@@ -52,7 +47,6 @@ export function App() {
       <main style={{ flex: 1 }}>
         {activeTab === 'home' && (
           <HomePage
-            onStartExam={handleStartExamFromHome}
             onNavigateSurvey={() => setActiveTab('survey')}
           />
         )}
