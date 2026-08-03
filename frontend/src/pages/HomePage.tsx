@@ -50,7 +50,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigateSurvey }) => {
           </div>
           <h3 style={{ fontSize: '1.2rem', fontWeight: 700, marginBottom: '8px' }}>1. Khảo Sát Lý Lịch 5 Phần</h3>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', lineHeight: 1.5 }}>
-            Hoàn tất 5 phần Background Survey chi tiết (Slide 12-16 & Slide 36-38) giúp sinh bộ đề thi cá nhân hóa phù hợp với bạn.
+            Hoàn tất 5 phần Background Survey chi tiết giúp sinh bộ đề thi cá nhân hóa phù hợp với bạn.
           </p>
         </div>
 

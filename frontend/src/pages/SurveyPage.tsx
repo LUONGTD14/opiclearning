@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { api } from '../services/api';
 import {
   Layers, Sliders, Volume2, Mic, HelpCircle, Play, CheckCircle2,
-  ArrowLeft, ArrowRight, Loader2, Square, Check, Clock, Briefcase, GraduationCap, Home, Heart, Globe
+  ArrowLeft, ArrowRight, Loader2, Square, Check, Clock, Briefcase, GraduationCap, Home, Heart, Globe, AlertTriangle
 } from 'lucide-react';
 
 interface SurveyPageProps {
@@ -15,10 +15,10 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
   // Stepper State: 1 = Survey, 2 = Self-Assessment, 3 = Setup, 4 = Sample Question, 5 = Begin Test
   const [currentStep, setCurrentStep] = useState<number>(1);
 
-  // Background Survey Sub-sections (1 to 5 as in slides 36, 37, 38 Appendix)
+  // Background Survey Sub-sections (1 to 5)
   const [surveySubSection, setSurveySubSection] = useState<number>(1);
 
-  // Step 1 Form Data (Slide 36, 37 Appendix)
+  // Step 1 Form Data (Part 1 to 3)
   const [occupation, setOccupation] = useState<string>('Kinh doanh/ Công ty');
   const [isWorking, setIsWorking] = useState<string>('Có');
   const [workExperience, setWorkExperience] = useState<string>('Đây không phải là việc làm đầu tiên của tôi. Tôi đã có kinh nghiệm làm việc từ trước.');
@@ -34,15 +34,20 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
     'Work', 'Housing', 'Movies', 'Music', 'Parks', 'Walking', 'Domestic trips'
   ]);
 
-  // Selected sports & travel items state
+  // Section 4 Selections
+  const [selectedLeisureItems, setSelectedLeisureItems] = useState<string[]>([
+    'đi xem phim', 'đi nghe ca nhạc', 'đi chơi ở công viên'
+  ]);
+
   const [selectedSportsItems, setSelectedSportsItems] = useState<string[]>([
-    'đi bộ', 'bơi lội', 'đi đến câu lạc bộ thể thao hoặc phòng tập thể dục (gym)'
+    'đi bộ', 'bơi lội'
   ]);
 
   const [selectedTravelItems, setSelectedTravelItems] = useState<string[]>([
-    'đi nghỉ mát trong nước', 'đi nghỉ mát ở nước ngoài', 'nghỉ mát tại nhà'
+    'đi nghỉ mát trong nước'
   ]);
 
+  // Section 5 Selections
   const [selectedSocialTopics, setSelectedSocialTopics] = useState<string[]>([
     'Văn hóa và Xã hội', 'Giao tiếp, Phương tiện liên lạc'
   ]);
@@ -68,7 +73,10 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
   // Step 5 State: Final Generation
   const [generating, setGenerating] = useState<boolean>(false);
 
-  // Slide 15 / Slide 38 Part 4(1): Leisure & Hobbies (Full 15 items)
+  // Total items selected in Section 4 (Minimum 6 required)
+  const section4TotalSelected = selectedLeisureItems.length + selectedSportsItems.length + selectedTravelItems.length;
+
+  // Part 4(1): Leisure & Hobbies (Full 15 items)
   const leisureOptions = [
     { label: 'đi xem phim', topic: 'Movies' },
     { label: 'đi chơi ở câu lạc bộ/hộp đêm (nightclubs)', topic: 'Bars' },
@@ -87,7 +95,7 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
     { label: 'giúp con em làm bài', topic: 'Gatherings' },
   ];
 
-  // Slide 38 Part 4(2): Sports & Physical Activities (Full 32 items)
+  // Part 4(2): Sports & Physical Activities (Full 32 items)
   const sportsOptions = [
     { label: 'chơi bóng rổ', topic: 'Health' },
     { label: 'chơi bóng chày/ bóng mềm (baseball/softball)', topic: 'Health' },
@@ -123,7 +131,7 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
     { label: 'không chơi thể thao hoặc làm hoạt động thể chất', topic: 'Health' },
   ];
 
-  // Slide 38 Part 4(3): Travel & Business Trips
+  // Part 4(3): Travel & Business Trips
   const travelOptions = [
     { label: 'Đi nghỉ mát trong nước (Domestic trips)', topic: 'Domestic trips' },
     { label: 'Đi nghỉ mát ở nước ngoài (Overseas trips)', topic: 'Overseas trips' },
@@ -132,7 +140,7 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
     { label: 'Đi công tác ngoài nước (Business trips - overseas)', topic: 'Overseas trips' },
   ];
 
-  // Slide 38 Part 5: Social Discussion Topics
+  // Part 5: Social Discussion Topics
   const socialDiscussionTopics = [
     'Vấn đề Môi trường (Environmental issues)',
     'Vấn đề Nhân quyền (Human rights)',
@@ -141,11 +149,14 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
     'Giao tiếp, Phương tiện liên lạc (Communication & Media)'
   ];
 
-  const toggleTopic = (topicName: string) => {
-    if (selectedTopics.includes(topicName)) {
-      setSelectedTopics(selectedTopics.filter((t) => t !== topicName));
+  const toggleLeisureItem = (itemLabel: string, topicName: string) => {
+    if (selectedLeisureItems.includes(itemLabel)) {
+      setSelectedLeisureItems(selectedLeisureItems.filter((i) => i !== itemLabel));
     } else {
-      setSelectedTopics([...selectedTopics, topicName]);
+      setSelectedLeisureItems([...selectedLeisureItems, itemLabel]);
+      if (!selectedTopics.includes(topicName)) {
+        setSelectedTopics([...selectedTopics, topicName]);
+      }
     }
   };
 
@@ -302,6 +313,24 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
     }
   };
 
+  // Validate Sub-section navigation (Must have >= 6 items in Section 4 before proceeding to Part 5 or Step 2)
+  const validateNextSubSection = (targetSub: number) => {
+    if (targetSub > 4 && section4TotalSelected < 6) {
+      alert(`Vui lòng chọn ít nhất 6 mục trong Phần 4 (Sinh hoạt, Thể thao & Du lịch). Hiện tại bạn mới chọn ${section4TotalSelected} mục.`);
+      return;
+    }
+    setSurveySubSection(targetSub);
+  };
+
+  const validateNextStepFromSection1 = () => {
+    if (section4TotalSelected < 6) {
+      alert(`Vui lòng hoàn tất Phần 4 và chọn ít nhất 6 mục (Sinh hoạt, Thể thao & Du lịch). Hiện tại bạn mới chọn ${section4TotalSelected} mục.`);
+      setSurveySubSection(4);
+      return;
+    }
+    setCurrentStep(2);
+  };
+
   return (
     <div style={{ maxWidth: '1050px', margin: '0 auto', padding: '24px 16px' }}>
       
@@ -310,7 +339,7 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
         <button className="btn btn-secondary" onClick={onBackHome}>
           <ArrowLeft size={16} /> Trang Chủ
         </button>
-        <span className="badge badge-cyan">ACTFL OPIc Official Orientation Wizard (SRV25/26 Appendix Slides 36-38)</span>
+        <span className="badge badge-cyan">ACTFL OPIc Official Orientation Wizard</span>
       </div>
 
       {/* Official OPIc Stepper Bar */}
@@ -367,14 +396,16 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
         </div>
       </div>
 
-      {/* STEP 1: BACKGROUND SURVEY (SLIDES 36, 37, 38 APPENDIX) */}
+      {/* STEP 1: BACKGROUND SURVEY */}
       {currentStep === 1 && (
         <div className="glass-card" style={{ padding: '32px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
             <h2 style={{ fontSize: '1.4rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Layers color="#6366f1" size={24} /> Step 1: Background Survey (Thăm Dò Lý Lịch - Phần {surveySubSection} / 5)
             </h2>
-            <span className="badge badge-indigo">Đã chọn: {selectedTopics.length} chủ đề</span>
+            <span className={`badge ${section4TotalSelected >= 6 ? 'badge-cyan' : 'badge-indigo'}`}>
+              Phần 4: Đã chọn {section4TotalSelected} / 6 mục
+            </span>
           </div>
 
           <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '24px' }}>
@@ -396,7 +427,7 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
                 <button
                   key={sub.id}
                   className={`btn ${isCurrent ? 'btn-primary' : 'btn-secondary'}`}
-                  onClick={() => setSurveySubSection(sub.id)}
+                  onClick={() => validateNextSubSection(sub.id)}
                   style={{ fontSize: '0.82rem', padding: '8px 14px' }}
                 >
                   <IconComponent size={14} /> {sub.name}
@@ -405,11 +436,11 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
             })}
           </div>
 
-          {/* Sub-Section 1: Work (Slides 36-37) */}
+          {/* Sub-Section 1: Work */}
           {surveySubSection === 1 && (
             <div>
               <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '16px', color: '#818cf8' }}>
-                Phần 1 trên 5: Công việc & Kinh nghiệm làm việc (Slide 36/37)
+                Phần 1 trên 5: Công việc & Kinh nghiệm làm việc
               </h3>
               
               <div style={{ marginBottom: '20px' }}>
@@ -502,11 +533,11 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
             </div>
           )}
 
-          {/* Sub-Section 2: Education (Slide 36-37) */}
+          {/* Sub-Section 2: Education */}
           {surveySubSection === 2 && (
             <div>
               <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '16px', color: '#818cf8' }}>
-                Phần 2 trên 5: Trình độ học vấn (Slide 36/37)
+                Phần 2 trên 5: Trình độ học vấn
               </h3>
 
               <div style={{ marginBottom: '20px' }}>
@@ -558,11 +589,11 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
             </div>
           )}
 
-          {/* Sub-Section 3: Housing (Slide 36-37) */}
+          {/* Sub-Section 3: Housing */}
           {surveySubSection === 3 && (
             <div>
               <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '16px', color: '#818cf8' }}>
-                Phần 3 trên 5: Nơi ở hiện tại (Slide 36/37)
+                Phần 3 trên 5: Nơi ở hiện tại
               </h3>
 
               <div style={{ marginBottom: '20px' }}>
@@ -594,25 +625,54 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
             </div>
           )}
 
-          {/* Sub-Section 4: Leisure, Sports & Travel (Slide 38) */}
+          {/* Sub-Section 4: Leisure, Sports & Travel */}
           {surveySubSection === 4 && (
             <div>
-              <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '16px', color: '#818cf8' }}>
-                Phần 4 trên 5: Sinh hoạt giải trí, Thể thao & Du lịch (Slide 38)
+              <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '12px', color: '#818cf8' }}>
+                Phần 4 trên 5: Sinh hoạt giải trí, Thể thao & Du lịch
               </h3>
+
+              {/* Requirement Rule Banner */}
+              <div style={{
+                padding: '14px 18px',
+                borderRadius: '10px',
+                background: section4TotalSelected >= 6 ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)',
+                border: `1px solid ${section4TotalSelected >= 6 ? '#10b981' : '#ef4444'}`,
+                color: section4TotalSelected >= 6 ? '#34d399' : '#f87171',
+                fontWeight: 600,
+                fontSize: '0.92rem',
+                marginBottom: '24px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between'
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  {section4TotalSelected >= 6 ? <CheckCircle2 size={20} /> : <AlertTriangle size={20} />}
+                  <span>
+                    Vui lòng chọn ít nhất sáu (6) mục từ trong các phần Sinh hoạt, Thể thao, và Du lịch bên dưới.
+                  </span>
+                </div>
+                <span className="badge" style={{
+                  backgroundColor: section4TotalSelected >= 6 ? '#10b981' : '#ef4444',
+                  color: '#fff',
+                  fontSize: '0.85rem'
+                }}>
+                  Đã chọn: {section4TotalSelected} / 6 mục
+                </span>
+              </div>
               
               {/* 4(1) Leisure Hobbies */}
-              <div style={{ marginBottom: '24px' }}>
+              <div style={{ marginBottom: '28px' }}>
                 <h4 style={{ fontSize: '0.95rem', fontWeight: 700, marginBottom: '12px', color: '#06b6d4' }}>
-                  4(1) Sinh hoạt & Tiêu khiển ưa thích:
+                  4(1) Bạn có những sinh hoạt hoặc tiêu khiển ưa thích nào?
                 </h4>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '10px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '10px' }}>
                   {leisureOptions.map((opt) => {
-                    const isSelected = selectedTopics.includes(opt.topic);
+                    const isSelected = selectedLeisureItems.includes(opt.label);
                     return (
                       <div
                         key={opt.label}
-                        onClick={() => toggleTopic(opt.topic)}
+                        onClick={() => toggleLeisureItem(opt.label, opt.topic)}
                         style={{
                           padding: '12px 14px',
                           borderRadius: '8px',
@@ -633,12 +693,12 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
                 </div>
               </div>
 
-              {/* 4(2) Sports & Physical Activities from Slide 38 */}
-              <div style={{ marginBottom: '24px' }}>
+              {/* 4(2) Sports & Physical Activities */}
+              <div style={{ marginBottom: '28px' }}>
                 <h4 style={{ fontSize: '0.95rem', fontWeight: 700, marginBottom: '12px', color: '#06b6d4' }}>
-                  4(2) Các môn thể thao hoặc hoạt động thể chất (Slide 38):
+                  4(2) Bạn tham gia những môn thể thao hay hoạt động thể chất nào?
                 </h4>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '10px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '10px' }}>
                   {sportsOptions.map((opt) => {
                     const isSelected = selectedSportsItems.includes(opt.label);
                     return (
@@ -665,12 +725,12 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
                 </div>
               </div>
 
-              {/* 4(3) Travel & Trips from Slide 38 */}
+              {/* 4(3) Travel & Trips */}
               <div>
                 <h4 style={{ fontSize: '0.95rem', fontWeight: 700, marginBottom: '12px', color: '#06b6d4' }}>
-                  4(3) Các loại hình du lịch, nghỉ mát & đi công tác (Slide 38):
+                  4(3) Bạn hay đi du lịch hoặc nghỉ mát như thế nào?
                 </h4>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '10px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '10px' }}>
                   {travelOptions.map((opt) => {
                     const isSelected = selectedTravelItems.includes(opt.label);
                     return (
@@ -699,14 +759,14 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
             </div>
           )}
 
-          {/* Sub-Section 5: Social Discussion Topics (Slide 38) */}
+          {/* Sub-Section 5: Social Discussion Topics */}
           {surveySubSection === 5 && (
             <div>
               <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '16px', color: '#818cf8' }}>
-                Phần 5 trên 5: Các đề tài thảo luận xã hội hứng thú (Slide 38)
+                Phần 5 trên 5: Các đề tài thảo luận xã hội hứng thú
               </h3>
               <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '16px' }}>
-                5. Bạn cảm thấy đề tài nào hứng thú để thảo luận? (Phục vụ cho các câu hỏi mở rộng IH-AL):
+                5. Bạn cảm thấy đề tài nào hứng thú để thảo luận? (Vui lòng chọn ít nhất 3 đề tài):
               </p>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -746,11 +806,11 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
             ) : <div />}
 
             {surveySubSection < 5 ? (
-              <button className="btn btn-primary" onClick={() => setSurveySubSection(surveySubSection + 1)}>
+              <button className="btn btn-primary" onClick={() => validateNextSubSection(surveySubSection + 1)}>
                 Phần {surveySubSection + 1} <ArrowRight size={16} />
               </button>
             ) : (
-              <button className="btn btn-primary" onClick={() => setCurrentStep(2)}>
+              <button className="btn btn-primary" onClick={validateNextStepFromSection1}>
                 Tiếp Theo: Step 2 Self-Assessment <ArrowRight size={16} />
               </button>
             )}
@@ -975,7 +1035,7 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
               <div><b>Mục tiêu cấp độ:</b> {targetLevel}</div>
               <div><b>Self Level:</b> Level {selfAssessmentLevel}</div>
               <div><b>Số câu hỏi:</b> {targetLevel === 'IH-AL' ? '15 Câu' : '12 Câu'}</div>
-              <div><b>Chủ đề Survey:</b> {selectedTopics.length} đã chọn</div>
+              <div><b>Chủ đề Survey:</b> {section4TotalSelected} mục trong Phần 4</div>
             </div>
           </div>
 
