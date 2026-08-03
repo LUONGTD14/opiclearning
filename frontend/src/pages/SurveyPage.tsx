@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { api } from '../services/api';
 import {
   Layers, Sliders, Volume2, Mic, HelpCircle, Play, CheckCircle2,
-  ArrowLeft, ArrowRight, Loader2, Square, Check, Clock
+  ArrowLeft, ArrowRight, Loader2, Square, Check, Clock, Briefcase, GraduationCap, Home, Heart, Activity
 } from 'lucide-react';
 
 interface SurveyPageProps {
@@ -15,10 +15,24 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
   // Stepper State: 1 = Survey, 2 = Self-Assessment, 3 = Setup, 4 = Sample Question, 5 = Begin Test
   const [currentStep, setCurrentStep] = useState<number>(1);
 
-  // Step 1 State: Background Survey
-  const [surveyTopics, setSurveyTopics] = useState<string[]>([]);
-  const [selectedTopics, setSelectedTopics] = useState<string[]>(['Work', 'Housing', 'Movies', 'Music', 'Parks', 'Walking', 'Domestic trips']);
-  const [loadingTopics, setLoadingTopics] = useState<boolean>(true);
+  // Background Survey Sub-sections (1 to 5 as in official OPIc slides 12-16)
+  const [surveySubSection, setSurveySubSection] = useState<number>(1);
+
+  // Step 1 Form Data (Matching slides 12-16)
+  const [occupation, setOccupation] = useState<string>('Kinh doanh / Công ty');
+  const [isWorking, setIsWorking] = useState<string>('Có');
+  const [workExperience, setWorkExperience] = useState<string>('Tôi đã có kinh nghiệm làm việc từ trước');
+  const [isManager, setIsManager] = useState<string>('Không');
+
+  const [isStudying, setIsStudying] = useState<string>('Không');
+  const [educationLevel, setEducationLevel] = useState<string>('Đại học / Cao đẳng');
+
+  const [housingType, setHousingType] = useState<string>('Tôi sống với gia đình trong một căn nhà hoặc căn hộ.');
+
+  // Selected topics list for backend question generator
+  const [selectedTopics, setSelectedTopics] = useState<string[]>([
+    'Work', 'Housing', 'Movies', 'Music', 'Parks', 'Walking', 'Domestic trips'
+  ]);
 
   // Step 2 State: Self-Assessment (Levels 1-6)
   const [selfAssessmentLevel, setSelfAssessmentLevel] = useState<number>(3); // Default Level 3 (IL-IM)
@@ -41,21 +55,34 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
   // Step 5 State: Final Generation
   const [generating, setGenerating] = useState<boolean>(false);
 
-  // Fetch topics from backend based on targetLevel
-  useEffect(() => {
-    async function loadTopics() {
-      setLoadingTopics(true);
-      try {
-        const data = await api.getSurveyTopics(targetLevel);
-        setSurveyTopics(data.survey_topics);
-      } catch (err) {
-        console.error('Error loading survey topics:', err);
-      } finally {
-        setLoadingTopics(false);
-      }
+  // Mapping between Vietnamese survey items and backend topic names
+  const leisureOptions = [
+    { label: 'Đi xem phim', topic: 'Movies' },
+    { label: 'Đi nghe ca nhạc', topic: 'Music' },
+    { label: 'Đi chơi ở công viên', topic: 'Parks' },
+    { label: 'Đi chơi ở biển', topic: 'Beaches' },
+    { label: 'Đi chơi ở câu lạc bộ / hộp đêm / quán bar', topic: 'Bars' },
+    { label: 'Đi cắm trại', topic: 'Parks' },
+    { label: 'Đi xem kịch / bảo tàng', topic: 'Gatherings' },
+  ];
+
+  const activityOptions = [
+    { label: 'Đi bộ (Walking)', topic: 'Walking' },
+    { label: 'Chạy bộ (Jogging)', topic: 'Walking' },
+    { label: 'Bơi lội (Swimming)', topic: 'Beaches' },
+    { label: 'Tập Gym / Fitness', topic: 'Health' },
+    { label: 'Du lịch trong nước (Domestic trips)', topic: 'Domestic trips' },
+    { label: 'Du lịch nước ngoài (Overseas trips)', topic: 'Overseas trips' },
+    { label: 'Kỳ nghỉ tại nhà (Vacations at home)', topic: 'Vacations at home' },
+  ];
+
+  const toggleTopic = (topicName: string) => {
+    if (selectedTopics.includes(topicName)) {
+      setSelectedTopics(selectedTopics.filter((t) => t !== topicName));
+    } else {
+      setSelectedTopics([...selectedTopics, topicName]);
     }
-    loadTopics();
-  }, [targetLevel]);
+  };
 
   // Sync targetLevel with Self-Assessment selection (1-3 -> IL-IM; 4-6 -> IH-AL)
   const handleSelectSelfLevel = (lvl: number) => {
@@ -64,14 +91,6 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
       setTargetLevel('IL-IM');
     } else {
       setTargetLevel('IH-AL');
-    }
-  };
-
-  const toggleTopic = (topic: string) => {
-    if (selectedTopics.includes(topic)) {
-      setSelectedTopics(selectedTopics.filter((t) => t !== topic));
-    } else {
-      setSelectedTopics([...selectedTopics, topic]);
     }
   };
 
@@ -196,7 +215,7 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
         <button className="btn btn-secondary" onClick={onBackHome}>
           <ArrowLeft size={16} /> Trang Chủ
         </button>
-        <span className="badge badge-cyan">ACTFL OPIc Standard Orientation Wizard</span>
+        <span className="badge badge-cyan">ACTFL OPIc Official Orientation Wizard (SRV25/26)</span>
       </div>
 
       {/* Official OPIc Stepper Bar */}
@@ -253,58 +272,326 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({ initialLevel, onExamCrea
         </div>
       </div>
 
-      {/* STEP 1: BACKGROUND SURVEY */}
+      {/* STEP 1: BACKGROUND SURVEY (SLIDES 12-16) */}
       {currentStep === 1 && (
         <div className="glass-card" style={{ padding: '32px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
             <h2 style={{ fontSize: '1.4rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Layers color="#6366f1" size={24} /> Step 1: Background Survey (Khảo Sát Thông Tin Cá Nhân)
+              <Layers color="#6366f1" size={24} /> Step 1: Background Survey (Thăm Dò Lý Lịch - Phần {surveySubSection} / 5)
             </h2>
             <span className="badge badge-indigo">Đã chọn: {selectedTopics.length} chủ đề</span>
           </div>
 
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem', marginBottom: '24px', lineHeight: 1.6 }}>
-            Trong bài thi OPIc thực tế, các câu hỏi sẽ được cá nhân hóa dựa trên bài khảo sát của bạn. Hãy tích chọn các chủ đề sở thích, thói quen và hoạt động rảnh rỗi mà bạn quen thuộc nhất:
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '24px' }}>
+            Trả lời một cách chính xác nhất mà bạn có thể làm. Bài thi OPIc sẽ dựa vào các câu trả lời của bạn để đưa ra chủ đề phù hợp.
           </p>
 
-          {loadingTopics ? (
-            <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
-              <Loader2 className="animate-spin" size={28} style={{ margin: '0 auto 8px auto' }} />
-              Đang tải danh sách chủ đề khảo sát OPIc...
-            </div>
-          ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '14px', marginBottom: '32px' }}>
-              {surveyTopics.map((topic) => {
-                const isSelected = selectedTopics.includes(topic);
-                return (
-                  <div
-                    key={topic}
-                    onClick={() => toggleTopic(topic)}
-                    style={{
-                      padding: '16px',
-                      borderRadius: '12px',
-                      border: `1.5px solid ${isSelected ? '#6366f1' : 'var(--border-color)'}`,
-                      background: isSelected ? 'rgba(99, 102, 241, 0.2)' : 'rgba(255, 255, 255, 0.02)',
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      fontWeight: isSelected ? 700 : 500,
-                      transition: 'all 0.2s ease'
-                    }}
-                  >
-                    <span>{topic}</span>
-                    {isSelected && <CheckCircle2 size={18} color="#818cf8" />}
-                  </div>
-                );
-              })}
+          {/* Sub-section Navigation Tabs */}
+          <div style={{ display: 'flex', gap: '8px', marginBottom: '28px', borderBottom: '1px solid var(--border-color)', paddingBottom: '12px' }}>
+            {[
+              { id: 1, name: 'Phần 1: Công việc', icon: Briefcase },
+              { id: 2, name: 'Phần 2: Học vấn', icon: GraduationCap },
+              { id: 3, name: 'Phần 3: Nơi ở', icon: Home },
+              { id: 4, name: 'Phần 4: Giải trí', icon: Heart },
+              { id: 5, name: 'Phần 5: Thể thao & Du lịch', icon: Activity },
+            ].map((sub) => {
+              const IconComponent = sub.icon;
+              const isCurrent = surveySubSection === sub.id;
+              return (
+                <button
+                  key={sub.id}
+                  className={`btn ${isCurrent ? 'btn-primary' : 'btn-secondary'}`}
+                  onClick={() => setSurveySubSection(sub.id)}
+                  style={{ fontSize: '0.82rem', padding: '8px 14px' }}
+                >
+                  <IconComponent size={14} /> {sub.name}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Sub-Section 1: Work (Slide 12) */}
+          {surveySubSection === 1 && (
+            <div>
+              <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '16px', color: '#818cf8' }}>
+                Phần 1 trên 5: Công việc & Kinh nghiệm làm việc (Slide 12)
+              </h3>
+              
+              <div style={{ marginBottom: '20px' }}>
+                <label style={{ fontWeight: 600, display: 'block', marginBottom: '8px' }}>1. Ngành nào mô tả tốt nhất công việc của bạn?</label>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                  {['Kinh doanh / Công ty', 'Kinh doanh tại nhà', 'Giáo viên', 'Không có kinh nghiệm làm việc'].map((opt) => (
+                    <div
+                      key={opt}
+                      onClick={() => setOccupation(opt)}
+                      style={{
+                        padding: '12px 16px',
+                        borderRadius: '8px',
+                        border: `1px solid ${occupation === opt ? '#6366f1' : 'var(--border-color)'}`,
+                        background: occupation === opt ? 'rgba(99, 102, 241, 0.2)' : 'rgba(255,255,255,0.02)',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {opt}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div style={{ marginBottom: '20px' }}>
+                <label style={{ fontWeight: 600, display: 'block', marginBottom: '8px' }}>2. Hiện tại bạn có làm việc không?</label>
+                <div style={{ display: 'flex', gap: '16px' }}>
+                  {['Có', 'Không'].map((opt) => (
+                    <div
+                      key={opt}
+                      onClick={() => setIsWorking(opt)}
+                      style={{
+                        padding: '10px 24px',
+                        borderRadius: '8px',
+                        border: `1px solid ${isWorking === opt ? '#6366f1' : 'var(--border-color)'}`,
+                        background: isWorking === opt ? 'rgba(99, 102, 241, 0.2)' : 'rgba(255,255,255,0.02)',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {opt}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div style={{ marginBottom: '20px' }}>
+                <label style={{ fontWeight: 600, display: 'block', marginBottom: '8px' }}>3. Câu nào mô tả tốt nhất kinh nghiệm làm việc của bạn?</label>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {[
+                    'Tôi mới đi làm dưới 2 tháng',
+                    'Tôi đã đi làm trên 2 tháng',
+                    'Tôi đã có kinh nghiệm làm việc từ trước'
+                  ].map((opt) => (
+                    <div
+                      key={opt}
+                      onClick={() => setWorkExperience(opt)}
+                      style={{
+                        padding: '12px 16px',
+                        borderRadius: '8px',
+                        border: `1px solid ${workExperience === opt ? '#6366f1' : 'var(--border-color)'}`,
+                        background: workExperience === opt ? 'rgba(99, 102, 241, 0.2)' : 'rgba(255,255,255,0.02)',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {opt}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div style={{ marginBottom: '20px' }}>
+                <label style={{ fontWeight: 600, display: 'block', marginBottom: '8px' }}>4. Bạn có kinh nghiệm quản lý/giám sát người khác không?</label>
+                <div style={{ display: 'flex', gap: '16px' }}>
+                  {['Có', 'Không'].map((opt) => (
+                    <div
+                      key={opt}
+                      onClick={() => setIsManager(opt)}
+                      style={{
+                        padding: '10px 24px',
+                        borderRadius: '8px',
+                        border: `1px solid ${isManager === opt ? '#6366f1' : 'var(--border-color)'}`,
+                        background: isManager === opt ? 'rgba(99, 102, 241, 0.2)' : 'rgba(255,255,255,0.02)',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {opt}
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           )}
 
-          <div style={{ textAlign: 'right' }}>
-            <button className="btn btn-primary" onClick={() => setCurrentStep(2)} style={{ padding: '12px 28px' }}>
-              Tiếp Theo: Self-Assessment <ArrowRight size={18} />
-            </button>
+          {/* Sub-Section 2: Education (Slide 13) */}
+          {surveySubSection === 2 && (
+            <div>
+              <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '16px', color: '#818cf8' }}>
+                Phần 2 trên 5: Trình độ học vấn (Slide 13)
+              </h3>
+
+              <div style={{ marginBottom: '20px' }}>
+                <label style={{ fontWeight: 600, display: 'block', marginBottom: '8px' }}>1. Hiện tại bạn có đi học không?</label>
+                <div style={{ display: 'flex', gap: '16px' }}>
+                  {['Có, Toàn thời gian / Bán thời gian', 'Không'].map((opt) => (
+                    <div
+                      key={opt}
+                      onClick={() => setIsStudying(opt)}
+                      style={{
+                        padding: '10px 24px',
+                        borderRadius: '8px',
+                        border: `1px solid ${isStudying === opt ? '#6366f1' : 'var(--border-color)'}`,
+                        background: isStudying === opt ? 'rgba(99, 102, 241, 0.2)' : 'rgba(255,255,255,0.02)',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {opt}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div style={{ marginBottom: '20px' }}>
+                <label style={{ fontWeight: 600, display: 'block', marginBottom: '8px' }}>2. Loại nào mô tả đúng nhất trình độ học vấn của bạn?</label>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                  {[
+                    'Cao học hoặc Đại học để lấy bằng cấp',
+                    'Tu nghiệp nâng cao kỹ năng chuyên môn',
+                    'Lớp ngoại ngữ',
+                    'Đã hơn 5 năm từ ngày tôi lấy lớp học'
+                  ].map((opt) => (
+                    <div
+                      key={opt}
+                      onClick={() => setEducationLevel(opt)}
+                      style={{
+                        padding: '12px 16px',
+                        borderRadius: '8px',
+                        border: `1px solid ${educationLevel === opt ? '#6366f1' : 'var(--border-color)'}`,
+                        background: educationLevel === opt ? 'rgba(99, 102, 241, 0.2)' : 'rgba(255,255,255,0.02)',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {opt}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Sub-Section 3: Housing (Slide 14) */}
+          {surveySubSection === 3 && (
+            <div>
+              <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '16px', color: '#818cf8' }}>
+                Phần 3 trên 5: Nơi ở hiện tại (Slide 14)
+              </h3>
+
+              <div style={{ marginBottom: '20px' }}>
+                <label style={{ fontWeight: 600, display: 'block', marginBottom: '12px' }}>Bạn đang sống ở đâu?</label>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  {[
+                    'Tôi sống một mình trong một căn nhà hoặc căn hộ.',
+                    'Tôi sống với những người không thuộc gia đình trong một căn nhà hoặc căn hộ.',
+                    'Tôi sống với gia đình trong một căn nhà hoặc căn hộ.',
+                    'Tôi sống trong nội trú ở trường.',
+                    'Tôi sống trong trại lính.'
+                  ].map((opt) => (
+                    <div
+                      key={opt}
+                      onClick={() => setHousingType(opt)}
+                      style={{
+                        padding: '14px 18px',
+                        borderRadius: '8px',
+                        border: `1px solid ${housingType === opt ? '#6366f1' : 'var(--border-color)'}`,
+                        background: housingType === opt ? 'rgba(99, 102, 241, 0.2)' : 'rgba(255,255,255,0.02)',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {opt}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Sub-Section 4: Leisure & Hobbies (Slide 15) */}
+          {surveySubSection === 4 && (
+            <div>
+              <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '16px', color: '#818cf8' }}>
+                Phần 4 trên 5: Sinh hoạt giải trí & Tiêu khiển ưa thích (Slide 15)
+              </h3>
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '16px' }}>
+                Hãy chọn các hoạt động bạn thường xuyên thực hiện khi rảnh rỗi:
+              </p>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '12px' }}>
+                {leisureOptions.map((opt) => {
+                  const isSelected = selectedTopics.includes(opt.topic);
+                  return (
+                    <div
+                      key={opt.label}
+                      onClick={() => toggleTopic(opt.topic)}
+                      style={{
+                        padding: '14px',
+                        borderRadius: '10px',
+                        border: `1.5px solid ${isSelected ? '#6366f1' : 'var(--border-color)'}`,
+                        background: isSelected ? 'rgba(99, 102, 241, 0.2)' : 'rgba(255, 255, 255, 0.02)',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        fontSize: '0.9rem'
+                      }}
+                    >
+                      <span>{opt.label}</span>
+                      {isSelected && <CheckCircle2 size={18} color="#818cf8" />}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Sub-Section 5: Sports & Travel (Slide 16) */}
+          {surveySubSection === 5 && (
+            <div>
+              <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '16px', color: '#818cf8' }}>
+                Phần 5 trên 5: Thể thao, Vận động, Du lịch & Kỳ nghỉ (Slide 16)
+              </h3>
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '16px' }}>
+                Hãy chọn các môn thể thao và loại hình du lịch ưa thích của bạn:
+              </p>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '12px' }}>
+                {activityOptions.map((opt) => {
+                  const isSelected = selectedTopics.includes(opt.topic);
+                  return (
+                    <div
+                      key={opt.label}
+                      onClick={() => toggleTopic(opt.topic)}
+                      style={{
+                        padding: '14px',
+                        borderRadius: '10px',
+                        border: `1.5px solid ${isSelected ? '#6366f1' : 'var(--border-color)'}`,
+                        background: isSelected ? 'rgba(99, 102, 241, 0.2)' : 'rgba(255, 255, 255, 0.02)',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        fontSize: '0.9rem'
+                      }}
+                    >
+                      <span>{opt.label}</span>
+                      {isSelected && <CheckCircle2 size={18} color="#818cf8" />}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Step 1 Navigation buttons */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '32px' }}>
+            {surveySubSection > 1 ? (
+              <button className="btn btn-secondary" onClick={() => setSurveySubSection(surveySubSection - 1)}>
+                <ArrowLeft size={16} /> Phần {surveySubSection - 1}
+              </button>
+            ) : <div />}
+
+            {surveySubSection < 5 ? (
+              <button className="btn btn-primary" onClick={() => setSurveySubSection(surveySubSection + 1)}>
+                Phần {surveySubSection + 1} <ArrowRight size={16} />
+              </button>
+            ) : (
+              <button className="btn btn-primary" onClick={() => setCurrentStep(2)}>
+                Tiếp Theo: Step 2 Self-Assessment <ArrowRight size={16} />
+              </button>
+            )}
           </div>
         </div>
       )}
